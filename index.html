@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Shop | Customer Order</title>
+  <link rel="stylesheet" href="userpage.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar: Logo, Table No., Order -->
+    <header class="topbar">
+      <button type="button" class="brand-box" id="open-admin-btn" title="Admin Login">
+        <img src="./logo icon.jpg" alt="Logo" class="brand-logo" />
+        <span class="brand-name">Ko Phyo</span>
+      </button>
+
+      <button type="button" class="table-badge" id="open-table-btn" aria-label="Select Table">
+        <span>Table No.</span>
+        <strong id="table-no">T-01</strong>
+      </button>
+
+
+    </header>
+
+    <!-- Category Bar (Dynamic Categories) -->
+    <nav class="category-bar" id="category-bar" aria-label="Coffee Categories"></nav>
+
+    <!-- Main Page Area -->
+    <main class="page-body">
+      <!-- 0A. Table Password Gate Page (Password Only: Phyo1500) -->
+      <section class="page-view" id="page-table-lock">
+        <div class="page-card admin-login-card">
+          <div class="admin-login-header">
+            <h2>Table Selection Locked</h2>
+            <p>Enter password to change Table No.</p>
+          </div>
+
+          <form class="admin-login-form" id="table-lock-form">
+            <div class="form-group">
+              <label for="table-access-password">Password</label>
+              <input
+                type="password"
+                id="table-access-password"
+                placeholder="Enter table password"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <p class="login-error" id="table-lock-error"></p>
+
+            <div class="login-actions">
+              <button type="button" class="back-menu-btn" id="table-lock-cancel-btn">Cancel</button>
+              <button type="submit" class="login-submit-btn">Unlock Tables</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 0B. Table Selection Page -->
+      <section class="page-view" id="page-table">
+        <div class="page-card table-select-card">
+          <div class="table-select-header">
+            <div>
+              <h2>Select Table No.</h2>
+              <p>Choose your table number for dine-in ordering.</p>
+            </div>
+            <div class="table-header-actions">
+              <button type="button" class="back-menu-btn" id="lock-table-again-btn">Lock</button>
+              <button type="button" class="back-menu-btn" id="back-to-menu-btn">Back to Menu</button>
+            </div>
+          </div>
+
+          <div class="table-grid" id="table-grid">
+            <button type="button" class="table-option active" data-table="T-01">T-01</button>
+            <button type="button" class="table-option" data-table="T-02">T-02</button>
+            <button type="button" class="table-option" data-table="T-03">T-03</button>
+            <button type="button" class="table-option" data-table="T-04">T-04</button>
+            <button type="button" class="table-option" data-table="T-05">T-05</button>
+            <button type="button" class="table-option" data-table="T-06">T-06</button>
+            <button type="button" class="table-option" data-table="T-07">T-07</button>
+            <button type="button" class="table-option" data-table="T-08">T-08</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Menu Page -->
+      <section class="page-view active" id="page-menu">
+        <div class="menu-action-bar">
+          <span class="draft-info" id="draft-order-info">Selected to Order: 0 item(s)</span>
+          <button type="button" class="submit-order-btn" id="menu-submit-order-btn">Order Now</button>
+        </div>
+        <div class="menu-grid" id="menu-grid"></div>
+      </section>
+
+      <!-- 2. Voucher Page -->
+      <section class="page-view" id="page-voucher">
+        <div class="page-card">
+          <div class="voucher-header">
+            <div>
+              <h2>Order Voucher</h2>
+              <p>Table No. <strong id="voucher-table">T-01</strong></p>
+            </div>
+            <button type="button" class="clear-btn" id="clear-voucher-btn">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="voucher-table">
+              <thead>
+                <tr>
+                  <th>Menu Name</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Total Price</th>
+                </tr>
+              </thead>
+              <tbody id="voucher-body">
+                <tr>
+                  <td colspan="4" class="empty-row">No coffee ordered yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="voucher-footer">
+            <span>Grand Total</span>
+            <strong id="grand-total">0 MMK</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Payment Page (with KPay QR) -->
+      <section class="page-view" id="page-payment">
+        <div class="page-card payment-card">
+          <h2>Payment — KBZPay (KPay)</h2>
+          <p class="payment-sub">Scan the QR code below to pay with KPay.</p>
+
+          <div class="qr-box">
+            <img src="kpay-qr.png" alt="KPay QR Code" class="qr-image" />
+            <div class="qr-meta">
+              <span>Account Name</span>
+              <strong>Ko Phyo</strong>
+              <span>Account No.</span>
+              <strong>09-982604440</strong>
+              <span>Amount to Pay</span>
+              <strong id="payment-total">0 MMK</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Admin Login Page -->
+      <section class="page-view" id="page-admin-login">
+        <div class="page-card admin-login-card">
+          <div class="admin-login-header">
+            <h2>Admin Login</h2>
+            <p>Sign in to access the Ko Phyo Admin Dashboard.</p>
+          </div>
+
+          <form class="admin-login-form" id="admin-login-form">
+            <div class="form-group">
+              <label for="admin-username">Username</label>
+              <input
+                type="text"
+                id="admin-username"
+                placeholder="Enter admin username"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-password">Password</label>
+              <input
+                type="password"
+                id="admin-password"
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <p class="login-error" id="login-error"></p>
+
+            <div class="login-actions">
+              <button type="button" class="back-menu-btn" id="login-back-btn">Cancel</button>
+              <button type="submit" class="login-submit-btn">Login to Admin</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 5. Admin Dashboard Page (With Left Sidebar) -->
+      <section class="page-view" id="page-admin">
+        <div class="admin-layout">
+          <!-- Left Sidebar -->
+          <aside class="admin-sidebar" aria-label="Admin Sidebar">
+            <div class="sidebar-top">
+              <span class="sidebar-badge">ADMIN DASHBOARD</span>
+              <h3>Ko Phyo</h3>
+            </div>
+
+            <nav class="sidebar-nav" id="admin-sidebar-nav">
+              <button type="button" class="sidebar-item active" data-section="cashier">
+                Cashier Page
+              </button>
+              <button type="button" class="sidebar-item" data-section="monthly-summary">
+                Income
+              </button>
+              <button type="button" class="sidebar-item" data-section="records">
+                Statistics Table
+              </button>
+              <button type="button" class="sidebar-item" data-section="waiter">
+                Waiter Page
+              </button>
+              <button type="button" class="sidebar-item" data-section="chef">
+                Chef Page
+              </button>
+              <button type="button" class="sidebar-item" data-section="add-menu">
+                Add Menu
+              </button>
+              <button type="button" class="sidebar-item" data-section="add-category">
+                Add Category
+              </button>
+            </nav>
+
+            <div class="sidebar-footer">
+              <button type="button" class="sidebar-action-btn" id="admin-to-menu-btn">
+                Customer View
+              </button>
+              <button type="button" class="sidebar-logout-btn" id="admin-logout-btn">
+                Logout
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right Admin Content Area -->
+          <div class="admin-main">
+            <!-- Sub-page 1: Cashier Page -->
+            <div class="admin-panel active" id="admin-panel-cashier">
+              <div class="page-card">
+                <div class="admin-panel-header cashier-top-bar">
+                  <div>
+                    <h2>Cashier Page</h2>
+                    <p>Check table vouchers and confirm bill payment.</p>
+                  </div>
+                  <div class="cashier-summary-pills">
+                    <span class="cashier-pill">Selected Table: <strong id="cashier-selected-table">T-01</strong></span>
+                  </div>
+                </div>
+
+                <div class="cashier-workspace">
+                  <div class="cashier-table-sidebar">
+                    <h3>Tables</h3>
+                    <div class="cashier-table-list" id="cashier-table-list"></div>
+                  </div>
+
+                  <div class="cashier-voucher-box">
+                    <div class="cashier-voucher-head">
+                      <div>
+                        <h3>Voucher — <span id="cashier-voucher-table">T-01</span></h3>
+                        <p id="cashier-voucher-subtitle">Items ordered on this table</p>
+                      </div>
+                      <div class="cashier-action-group">
+                        <label for="cashier-payment-method" class="payment-select-label">Payment</label>
+                        <select id="cashier-payment-method" class="payment-select">
+                          <option value="Kpay">Kpay</option>
+                          <option value="Money">Money</option>
+                        </select>
+                        <button type="button" class="paid-bill-btn" id="paid-bill-btn">
+                          Paid the bill
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="table-wrap">
+                      <table class="voucher-table">
+                        <thead>
+                          <tr>
+                            <th>Menu Name</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Total Price</th>
+                          </tr>
+                        </thead>
+                        <tbody id="cashier-voucher-body">
+                          <tr>
+                            <td colspan="4" class="empty-row">No active order for T-01.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="voucher-footer">
+                      <span>Bill Total</span>
+                      <strong id="cashier-bill-total">0 MMK</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 2: Table -->
+            <div class="admin-panel" id="admin-panel-table">
+              <div class="page-card">
+                <div class="admin-panel-header">
+                  <div>
+                    <h2>Table</h2>
+                    <p>Manage dining tables and active table statuses.</p>
+                  </div>
+                </div>
+                <p class="panel-placeholder">Table management details will be added here in the next step.</p>
+              </div>
+            </div>
+
+            <!-- Sub-page 3: Income -->
+            <div class="admin-panel" id="admin-panel-monthly-summary">
+              <div class="page-card">
+                <div class="admin-panel-header income-header-row">
+                  <div>
+                    <h2>Income Report</h2>
+                    <p>Click MONTHLY for လချုပ် (daily income) or YEARLY for နှစ်ချုပ် (monthly income).</p>
+                  </div>
+
+                  <div class="income-filters">
+                    <div class="filter-item" id="income-month-filter-wrap">
+                      <label for="income-month-select">Month</label>
+                      <select id="income-month-select" class="payment-select">
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10" selected>November</option>
+                        <option value="11">December</option>
+                      </select>
+                    </div>
+
+                    <div class="filter-item">
+                      <label for="income-year-select">Year</label>
+                      <select id="income-year-select" class="payment-select">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2027">2027</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="income-kpi-grid">
+                  <div class="income-kpi-card today">
+                    <span class="kpi-label">တစ်နေ့တာ ရောင်းရငွေ (TODAY)</span>
+                    <strong class="kpi-value" id="income-today-total">0 MMK</strong>
+                    <span class="kpi-sub" id="income-today-meta">0 bill(s) paid today</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="income-kpi-card monthly kpi-clickable active-mode"
+                    id="income-monthly-card-btn"
+                    title="Click to view လချုပ် (Daily Income)"
+                  >
+                    <span class="kpi-label">တစ်လတာ ရောင်းရငွေ (MONTHLY) · လချုပ်</span>
+                    <strong class="kpi-value" id="income-monthly-total">0 MMK</strong>
+                    <span class="kpi-sub" id="income-monthly-meta">0 bill(s) in selected month</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="income-kpi-card yearly kpi-clickable"
+                    id="income-yearly-card-btn"
+                    title="Click to view နှစ်ချုပ် (Monthly Income)"
+                  >
+                    <span class="kpi-label">တစ်နှစ်တာ ရောင်းရငွေ (YEARLY) · နှစ်ချုပ်</span>
+                    <strong class="kpi-value" id="income-yearly-total">0 MMK</strong>
+                    <span class="kpi-sub" id="income-yearly-meta">0 bill(s) in selected year</span>
+                  </button>
+                </div>
+
+                <div class="income-subcard income-period-box" id="income-period-box">
+                  <div class="period-box-head">
+                    <div>
+                      <h3 id="income-period-title">လချုပ် — တစ်နေ့စဉ် ဝင်ငွေ</h3>
+                      <p class="subcard-desc" id="income-period-desc">Daily income for each day in the selected month</p>
+                    </div>
+                    <span class="cashier-pill">Period Total: <strong id="income-period-total">0 MMK</strong></span>
+                  </div>
+
+                  <div class="table-wrap">
+                    <table class="voucher-table">
+                      <thead>
+                        <tr>
+                          <th id="income-period-col-label">Date</th>
+                          <th>Bills</th>
+                          <th>Share</th>
+                          <th>Income</th>
+                        </tr>
+                      </thead>
+                      <tbody id="income-period-body">
+                        <tr>
+                          <td colspan="4" class="empty-row">ဝင်ငွေ မှတ်တမ်း မရှိသေးပါ။</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="income-breakdown-grid">
+                  <div class="income-subcard">
+                    <h3>Payment Method Breakdown</h3>
+                    <p class="subcard-desc">Comparison between Kpay and Money in selected period</p>
+
+                    <div class="payment-bars">
+                      <div class="payment-bar-row">
+                        <div class="payment-bar-head">
+                          <span>Kpay</span>
+                          <strong id="income-kpay-amount">0 MMK (0%)</strong>
+                        </div>
+                        <div class="bar-track">
+                          <div class="bar-fill kpay-fill" id="income-kpay-bar" style="width: 0%;"></div>
+                        </div>
+                      </div>
+
+                      <div class="payment-bar-row">
+                        <div class="payment-bar-head">
+                          <span>Money</span>
+                          <strong id="income-money-amount">0 MMK (0%)</strong>
+                        </div>
+                        <div class="bar-track">
+                          <div class="bar-fill money-fill" id="income-money-bar" style="width: 0%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="income-subcard">
+                    <h3>Income by Table (T-01 – T-08)</h3>
+                    <p class="subcard-desc">Revenue contributed by each dining table</p>
+                    <div class="table-income-list" id="income-by-table-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 4: Statistics Table -->
+            <div class="admin-panel" id="admin-panel-records">
+              <div class="page-card">
+                <div class="admin-panel-header monthly-top-bar">
+                  <div>
+                    <h2>Statistics Table</h2>
+                    <p>Paid order records by item with payment method (Kpay / Money).</p>
+                  </div>
+                  <div class="cashier-summary-pills">
+                    <span class="cashier-pill">Total Rows: <strong id="records-total-rows">0</strong></span>
+                    <span class="cashier-pill">Total Amount: <strong id="records-total-amount">0 MMK</strong></span>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="voucher-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Table Number</th>
+                        <th>Menu</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="records-table-body">
+                      <tr>
+                        <td colspan="9" class="empty-row">စာရင်းဇယားထဲတွင် ငွေရှင်းပြီး data မရှိသေးပါ။</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 5: Waiter Page -->
+            <div class="admin-panel" id="admin-panel-waiter">
+              <div class="page-card">
+                <div class="admin-panel-header monthly-top-bar">
+                  <div>
+                    <h2>Waiter Page</h2>
+                    <p>Ready items from Chef to serve to each table.</p>
+                  </div>
+                  <div class="cashier-summary-pills">
+                    <span class="cashier-pill">To Serve: <strong id="waiter-pending-count">0</strong></span>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="voucher-table">
+                    <thead>
+                      <tr>
+                        <th>Table Number</th>
+                        <th>Menu</th>
+                        <th>Quantity</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="waiter-table-body">
+                      <tr>
+                        <td colspan="4" class="empty-row">ချက်ပြီးသား မှာယူမှု မရှိသေးပါ။</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 6: Chef Page -->
+            <div class="admin-panel" id="admin-panel-chef">
+              <div class="page-card">
+                <div class="admin-panel-header monthly-top-bar">
+                  <div>
+                    <h2>Chef Page</h2>
+                    <p>Incoming customer orders to prepare. Click Finish when ready or Order Cancel if canceled.</p>
+                  </div>
+                  <div class="cashier-summary-pills">
+                    <span class="cashier-pill">Pending Orders: <strong id="chef-pending-count">0</strong></span>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="voucher-table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Table</th>
+                        <th>Menu</th>
+                        <th>Quantity</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="chef-table-body">
+                      <tr>
+                        <td colspan="5" class="empty-row">ချက်ရန် မှာယူမှု မရှိသေးပါ။</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 7: Add Menu -->
+            <div class="admin-panel" id="admin-panel-add-menu">
+              <div class="page-card">
+                <div class="admin-panel-header">
+                  <div>
+                    <h2>Add Menu</h2>
+                    <p>Add a photo, name, price, and category so it appears on the Customer Menu.</p>
+                  </div>
+                </div>
+
+                <form class="admin-manage-form" id="add-menu-form">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="menu-name-input">Menu Name</label>
+                      <input
+                        type="text"
+                        id="menu-name-input"
+                        placeholder="e.g. Spanish Latte"
+                        required
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="menu-price-input">Price (MMK)</label>
+                      <input
+                        type="number"
+                        id="menu-price-input"
+                        min="100"
+                        step="100"
+                        placeholder="e.g. 5500"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="menu-category-select">Category</label>
+                      <select id="menu-category-select" class="payment-select full-width-select" required></select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="menu-photo-file">Photo (Upload Image)</label>
+                      <input
+                        type="file"
+                        id="menu-photo-file"
+                        accept="image/*"
+                        class="file-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="menu-photo-url">Or Photo URL (Optional)</label>
+                    <input
+                      type="text"
+                      id="menu-photo-url"
+                      placeholder="https://... (if no file uploaded, default coffee photo is used)"
+                    />
+                  </div>
+
+                  <p class="manage-feedback" id="add-menu-feedback"></p>
+
+                  <div class="form-submit-right">
+                    <button type="submit" class="login-submit-btn">+ Add Menu</button>
+                  </div>
+                </form>
+
+                <div class="manage-list-box">
+                  <h3>Current Menu Items (<span id="admin-menu-count">0</span>)</h3>
+                  <div class="table-wrap">
+                    <table class="voucher-table">
+                      <thead>
+                        <tr>
+                          <th>Photo</th>
+                          <th>Name</th>
+                          <th>Category</th>
+                          <th>Price</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-menu-list-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-page 8: Add Category -->
+            <div class="admin-panel" id="admin-panel-add-category">
+              <div class="page-card">
+                <div class="admin-panel-header">
+                  <div>
+                    <h2>Add Category</h2>
+                    <p>Add a new category name to show on the Customer Category Bar.</p>
+                  </div>
+                </div>
+
+                <form class="admin-manage-form" id="add-category-form">
+                  <div class="category-inline-row">
+                    <div class="form-group flex-grow-1">
+                      <label for="category-name-input">Category Name</label>
+                      <input
+                        type="text"
+                        id="category-name-input"
+                        placeholder="e.g. Matcha & Tea"
+                        required
+                      />
+                    </div>
+                    <button type="submit" class="login-submit-btn">+ Add Category</button>
+                  </div>
+                  <p class="manage-feedback" id="add-category-feedback"></p>
+                </form>
+
+                <div class="manage-list-box">
+                  <h3>Categories (<span id="admin-category-count">0</span>)</h3>
+                  <div class="table-wrap">
+                    <table class="voucher-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Category Name</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-category-list-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Yes / No Confirm Modal for (+), (-), and Clear -->
+    <div class="confirm-modal-backdrop" id="confirm-modal-backdrop" aria-hidden="true">
+      <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <h3 id="confirm-modal-title">Confirm Action</h3>
+        <p id="confirm-modal-message">Are you sure?</p>
+        <div class="confirm-modal-actions">
+          <button type="button" class="confirm-no-btn" id="confirm-no-btn">No</button>
+          <button type="button" class="confirm-yes-btn" id="confirm-yes-btn">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar with Sliding Indicator -->
+    <footer class="bottom-nav" id="bottom-nav">
+      <nav class="nav-pill-bar" id="nav-pill-bar">
+        <span class="nav-indicator" id="nav-indicator"></span>
+        <button type="button" class="nav-item active" data-index="0" data-page="menu">Menu</button>
+        <button type="button" class="nav-item" data-index="1" data-page="voucher">Voucher</button>
+        <button type="button" class="nav-item" data-index="2" data-page="payment">Payment</button>
+      </nav>
+    </footer>
+  </div>
+
+  <script src="userpage.js"></script>
+</body>
+</html>
